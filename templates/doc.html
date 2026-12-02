@@ -1,0 +1,47 @@
+{% extends "base.html" %}{% block title %}{{ doc.name }}{% endblock %}
+{% block body %}
+<h1>{{ doc.name }} <span class="badge">{{ doc.my_role }}</span></h1>
+<p class="muted">Document ID {{ doc.id }}. {{ doc.size }} bytes, version {{ doc.version }}, updated {{ doc.updated|dt }}.</p>
+<p class="row">
+  <a class="btn" href="{{ url_for('download', doc_id=doc.id) }}">Download</a>
+  <a class="btn alt" href="{{ url_for('verify', doc_id=doc.id) }}">Verify integrity</a>
+</p>
+
+{% if doc.my_role in ('owner', 'editor') %}
+<section><h2>Upload a new version</h2>
+<form method="post" action="{{ url_for('update', doc_id=doc.id) }}" enctype="multipart/form-data" class="row">
+  <input type="hidden" name="csrf_token" value="{{ csrf }}">
+  <input type="file" name="file" required><button>Save new version</button>
+</form></section>
+{% endif %}
+
+{% if doc.my_role == 'owner' %}
+<section><h2>Share this document</h2>
+<form method="post" action="{{ url_for('share', doc_id=doc.id) }}" class="row">
+  <input type="hidden" name="csrf_token" value="{{ csrf }}">
+  <input name="username" placeholder="Username" required>
+  <select name="role"><option value="viewer">Viewer (read)</option><option value="editor">Editor (read and update)</option></select>
+  <input name="hours" type="number" min="0" max="8760" placeholder="Hours until access ends (0 = no limit)">
+  <button>Share</button>
+</form>
+{% if shares %}
+<table><tr><th>User</th><th>Role</th><th>Access ends</th><th></th></tr>
+{% for s in shares %}<tr><td>{{ s.username }}</td><td>{{ s.role }}</td><td>{{ s.expires_at|dt if s.expires_at else 'No expiry' }}</td>
+<td><form method="post" action="{{ url_for('revoke', doc_id=doc.id, uid=s.user_id) }}">
+<input type="hidden" name="csrf_token" value="{{ csrf }}"><button class="danger">Revoke</button></form></td></tr>{% endfor %}
+</table>{% else %}<p class="muted">Not shared with anyone.</p>{% endif %}
+</section>
+
+<section><h2>Access history</h2>
+<table><tr><th>Time</th><th>User</th><th>Action</th><th>Detail</th></tr>
+{% for h in history %}<tr><td>{{ h.ts|dt }}</td><td>{{ h.username }}</td><td>{{ h.action }}</td><td>{{ h.detail or '' }}</td></tr>{% endfor %}
+</table></section>
+
+<section><h2>Delete</h2>
+<form method="post" action="{{ url_for('delete', doc_id=doc.id) }}" class="row">
+  <input type="hidden" name="csrf_token" value="{{ csrf }}">
+  <label><input type="checkbox" required> I understand this permanently deletes the document for everyone</label>
+  <button class="danger">Delete document</button>
+</form></section>
+{% endif %}
+{% endblock %}

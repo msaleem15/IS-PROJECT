@@ -1,0 +1,25 @@
+{% extends "base.html" %}{% block title %}Users and storage{% endblock %}
+{% block body %}
+<h1>Users and storage</h1>
+<p class="muted">Administrators manage accounts and monitor storage. They hold no document keys, so they cannot read document contents.</p>
+<h2>Users</h2>
+<table><tr><th>ID</th><th>Username</th><th>Role</th><th>Status</th><th>Created</th><th></th></tr>
+{% for u in users %}<tr><td>{{ u.id }}</td><td>{{ u.username }}</td><td>{{ u.role }}</td><td>{{ 'Active' if u.active else 'Disabled' }}</td><td>{{ u.created|dt }}</td>
+<td>{% if u.id != user.id %}<form method="post" action="{{ url_for('admin_toggle', uid=u.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf }}">
+<button class="{{ 'danger' if u.active else '' }}">{{ 'Disable' if u.active else 'Enable' }}</button></form>{% endif %}</td></tr>{% endfor %}
+</table>
+
+<h2>Storage integrity</h2>
+<form method="post" action="{{ url_for('admin_integrity') }}"><input type="hidden" name="csrf_token" value="{{ csrf }}">
+<button>Scan encrypted files</button></form>
+{% if scan is not none %}
+<table><tr><th>Document ID</th><th>Result</th></tr>
+{% for id, r in scan %}<tr class="{{ '' if r == 'OK' else 'bad' }}"><td>{{ id }}</td><td>{{ r }}</td></tr>{% endfor %}</table>
+{% endif %}
+
+{% if docs %}
+<h2>Document metadata (no names, no contents)</h2>
+<table><tr><th>Document ID</th><th>Owner</th><th>Size</th><th>Version</th><th>People with access</th><th>Updated</th></tr>
+{% for d in docs %}<tr><td>{{ d.id }}</td><td>{{ d.owner }}</td><td>{{ d.size }} B</td><td>v{{ d.version }}</td><td>{{ d.n }}</td><td>{{ d.updated|dt }}</td></tr>{% endfor %}
+</table>{% endif %}
+{% endblock %}

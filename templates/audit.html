@@ -1,0 +1,21 @@
+{% extends "base.html" %}{% block title %}Audit log{% endblock %}
+{% block body %}
+<h1>Audit log</h1>
+<div class="flash {{ 'ok' if chain_ok else 'error' }}">Log integrity: {{ chain_msg }} ({{ total }} records checked)</div>
+
+<h2>Suspicious activity, last 24 hours</h2>
+{% if susp %}<table><tr><th>User</th><th>Event</th><th>Count</th><th>Latest</th></tr>
+{% for s in susp %}<tr class="bad"><td>{{ s.username }}</td><td>{{ s.action }}</td><td>{{ s.c }}</td><td>{{ s.last|dt }}</td></tr>{% endfor %}</table>
+{% else %}<p class="muted">No denied access, failed logins or integrity failures.</p>{% endif %}
+
+<h2>Records</h2>
+<form method="get" class="row">
+  <input name="user" placeholder="Username" value="{{ usr }}">
+  <input name="action" placeholder="Action, e.g. DOWNLOAD" value="{{ act }}">
+  <button>Filter</button>
+</form>
+<table><tr><th>#</th><th>Time</th><th>User</th><th>Action</th><th>Document</th><th>IP</th><th>Detail</th></tr>
+{% for r in rows %}<tr class="{{ 'bad' if r.action in suspicious else '' }}"><td>{{ r.id }}</td><td>{{ r.ts|dt }}</td><td>{{ r.username or '-' }}</td>
+<td>{{ r.action }}</td><td>{{ (r.doc_id or '-')[:8] }}</td><td>{{ r.ip or '-' }}</td><td>{{ r.detail or '' }}</td></tr>{% endfor %}
+</table>
+{% endblock %}

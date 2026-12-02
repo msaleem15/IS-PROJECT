@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% block title %}My documents{% endblock %}
+{% block body %}
+<h1>My documents</h1>
+<form method="post" action="{{ url_for('upload') }}" enctype="multipart/form-data" class="card row">
+  <input type="hidden" name="csrf_token" value="{{ csrf }}">
+  <input type="file" name="file" required>
+  <button>Encrypt and upload</button>
+</form>
+{% if docs %}
+<table>
+  <tr><th>Name</th><th>Your role</th><th>Size</th><th>Version</th><th>Updated</th><th>Access ends</th></tr>
+  {% for d in docs %}
+  <tr><td><a href="{{ url_for('doc', doc_id=d.id) }}">{{ d.name }}</a></td><td>{{ d.role }}</td>
+  <td>{{ d.size }} B</td><td>v{{ d.version }}</td><td>{{ d.updated|dt }}</td><td>{{ d.expires_at|dt if d.expires_at else 'No expiry' }}</td></tr>
+  {% endfor %}
+</table>
+{% else %}<p class="muted">No documents yet. Upload a file above to store it encrypted.</p>{% endif %}
+{% endblock %}

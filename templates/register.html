@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% block title %}Create account{% endblock %}
+{% block body %}
+<h1>Create account</h1>
+<form method="post" class="card narrow">
+  <input type="hidden" name="csrf_token" value="{{ csrf }}">
+  <label>Username <input name="username" required minlength="3" maxlength="32"></label>
+  <label>Password <input name="password" type="password" required minlength="10"></label>
+  <p class="muted">Your password also protects your private key. If you forget it, your documents cannot be recovered.</p>
+  <button>Create account</button>
+</form>
+{% endblock %}

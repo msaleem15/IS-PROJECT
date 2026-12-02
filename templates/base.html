@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}SecureDocs{% endblock %}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head>
+<body>
+<header>
+  <a class="brand" href="{{ url_for('index') }}">SecureDocs</a>
+  <nav>
+  {% if user %}
+    <span class="who">{{ user.username }} ({{ user.role }})</span>
+    {% if user.role == 'admin' %}
+      <a href="{{ url_for('admin') }}">Users and storage</a>
+      <a href="{{ url_for('admin_audit') }}">Audit log</a>
+    {% else %}<a href="{{ url_for('index') }}">My documents</a>{% endif %}
+    <form method="post" action="{{ url_for('logout') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf }}"><button class="link">Log out</button></form>
+  {% else %}
+    <a href="{{ url_for('login') }}">Log in</a><a href="{{ url_for('register') }}">Create account</a>
+  {% endif %}
+  </nav>
+</header>
+<main>
+  {% for cat, msg in get_flashed_messages(with_categories=true) %}<div class="flash {{ cat }}">{{ msg }}</div>{% endfor %}
+  {% block body %}{% endblock %}
+</main>
+</body></html>
